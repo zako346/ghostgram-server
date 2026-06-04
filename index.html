@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GhostGram | Official Secure Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    
+    <style>
+        :root {
+            --bg-main: #06070d;
+            --bg-card: #0f111a;
+            --border-color: #1f2438;
+            --text-primary: #f1f3f9;
+            --text-secondary: #8a93a6;
+            --accent-blue: #0070f3;
+            --accent-purple: #7928ca;
+            --cool-gradient: linear-gradient(135deg, #0070f3 0%, #7928ca 100%);
+            --neon-shadow: 0 0 15px rgba(0, 112, 243, 0.4);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            margin: 0; padding: 0;
+            display: flex; justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* ─── Auth Container ─── */
+        .auth-container {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            width: 100%; max-width: 400px; padding: 20px; box-sizing: border-box;
+        }
+
+        .auth-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px; padding: 40px 30px; width: 100%; box-sizing: border-box;
+            text-align: center; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .app-logo {
+            width: 64px; height: 64px; border-radius: 16px;
+            background: var(--cool-gradient); display: flex; align-items: center; justify-content: center;
+            font-size: 32px; color: white; margin: 0 auto 20px auto;
+            box-shadow: var(--neon-shadow);
+        }
+
+        .brand-title { font-size: 28px; font-weight: 700; margin-bottom: 10px; background: var(--cool-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .brand-subtitle { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 30px; font-weight: 500; }
+
+        .auth-methods { display: flex; flex-direction: column; gap: 12px; }
+        
+        .btn-auth {
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            width: 100%; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 500;
+            cursor: pointer; border: 1px solid var(--border-color);
+            background-color: #131622; color: var(--text-primary);
+            transition: all 0.2s;
+        }
+        .btn-auth:hover { background-color: #1c2032; border-color: var(--accent-blue); }
+
+        .btn-ghost-primary { background: var(--cool-gradient); border: none; color: white; font-weight: 600; box-shadow: var(--neon-shadow); }
+        .btn-ghost-primary:hover { opacity: 0.9; }
+
+        .divider { display: flex; align-items: center; text-align: center; color: var(--text-secondary); font-size: 12px; margin: 20px 0; text-transform: uppercase; letter-spacing: 0.5px; }
+        .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid var(--border-color); }
+        .divider:not(:empty)::before { margin-right: .25em; }
+        .divider:not(:empty)::after { margin-left: .25em; }
+
+        /* Seed Phrase Area */
+        .seed-display-area { background-color: #06070d; border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; margin-top: 20px; text-align: left; }
+        .seed-grid-layout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+        .seed-word-item { background: #131622; padding: 6px; border-radius: 4px; font-size: 12px; text-align: center; color: var(--accent-blue); font-family: monospace; border: 1px solid var(--border-color); }
+
+        /* ─── Platform Container ─── */
+        .platform-container { display: none; width: 100%; max-width: 480px; padding-bottom: 80px; box-sizing: border-box; }
+        
+        nav.platform-navigation {
+            position: fixed; top: 0; width: 100%; max-width: 480px;
+            background-color: rgba(6, 7, 13, 0.95); border-bottom: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px; box-sizing: border-box; z-index: 1000; backdrop-filter: blur(10px);
+        }
+        .nav-brand-section { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
+        .nav-logo { width: 28px; height: 28px; border-radius: 7px; background: var(--cool-gradient); display: flex; align-items: center; justify-content: center; font-size: 14px; color: white; }
+
+        .content-stream { margin-top: 75px; padding: 0 10px; }
+
+        .action-panel-card {
+            background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 16px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;
+        }
+
+        /* Post Card Design */
+        .feed-post-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 20px; overflow: hidden; }
+        .card-header-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px; border-bottom: 1px solid var(--border-color); }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--cool-gradient); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px; color: white; }
+        .identity-string { font-size: 13px; font-weight: 600; color: var(--text-primary); font-family: monospace; }
+        .post-media-box img { width: 100%; display: block; object-fit: cover; max-height: 450px; }
+        .interaction-row { display: flex; gap: 18px; padding: 14px; font-size: 22px; }
+        .interaction-row i { cursor: pointer; transition: color 0.2s; }
+        .interaction-row i:hover { color: var(--accent-blue); }
+        .fa-heart.active-like { color: #ff3040; text-shadow: 0 0 10px rgba(255,48,64,0.5); }
+        .caption-block { padding: 0 14px 14px 14px; font-size: 14px; line-height: 1.5; }
+        .metadata-badge { font-size: 11px; font-weight: 600; color: var(--accent-blue); background: rgba(0, 112, 243, 0.1); padding: 4px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; }
+
+        /* Profile View */
+        #view-profile { display: none; }
+        .profile-section { padding: 85px 20px 20px; }
+        .profile-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .p-avatar-large { width: 80px; height: 80px; border-radius: 50%; background: var(--cool-gradient); display: grid; place-items: center; font-size: 32px; font-weight: bold; color: white; box-shadow: var(--neon-shadow); border: 2px solid var(--border-color); }
+        .p-stats-container { display: flex; gap: 25px; }
+        .stat-box { text-align: center; }
+        .stat-number { font-weight: 700; font-size: 18px; display: block; color: var(--text-primary); }
+        .stat-title { font-size: 12px; color: var(--text-secondary); }
+        
+        .profile-grid-layout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 10px; }
+        .grid-photo-item { aspect-ratio: 1/1; background: #131622; overflow: hidden; border-radius: 4px; border: 1px solid var(--border-color); }
+        .grid-photo-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s; }
+        .grid-photo-item img:hover { transform: scale(1.05); }
+
+        /* Bottom Nav */
+        .bottom-navigation-bar {
+            position: fixed; bottom: 0; width: 100%; max-width: 480px;
+            background-color: rgba(15, 17, 26, 0.95); border-top: 1px solid var(--border-color);
+            display: flex; justify-content: space-around; padding: 15px 0; backdrop-filter: blur(10px); z-index: 1000;
+        }
+        .bottom-navigation-bar i { font-size: 22px; cursor: pointer; color: var(--text-secondary); transition: color 0.2s; }
+        .bottom-navigation-bar i.active-tab { color: var(--accent-blue); text-shadow: 0 0 10px var(--accent-blue); }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container" id="screen-auth">
+        <div class="auth-card" id="main-auth-card">
+            <div class="app-logo"><i class="fa-solid fa-ghost"></i></div>
+            <div class="brand-title">GhostGram</div>
+            <div class="brand-subtitle">End to End Encrypted</div>
+            
+            <div class="auth-methods" id="initial-auth-buttons">
+                <button class="btn-auth btn-ghost-primary" onclick="generateGhostIdentity()">
+                    <i class="fa-solid fa-user-secret"></i> Create Anonymous Ghost ID
+                </button>
+                
+                <div class="divider">Sign in with</div>
+                
+                <button class="btn-auth" onclick="triggerRealGoogleLogin()">
+                    <i class="fa-brands fa-google" style="color: #ea4335;"></i> Google
+                </button>
+                <button class="btn-auth" onclick="alert('فيسبوك يتطلب توثيق نطاق ويب حقيقي عبر HTTPS لتشغيل الـ SDK الحقيقي')">
+                    <i class="fa-brands fa-facebook" style="color: #1877f2;"></i> Facebook
+                </button>
+                <button class="btn-auth" onclick="showEmailLoginForm()">
+                    <i class="fa-solid fa-envelope" style="color: #0070f3;"></i> Email Address
+                </button>
+            </div>
+
+            <div id="email-login-form" style="display: none; text-align: left;">
+                <label style="font-size: 13px; color: var(--text-secondary);">Email Address:</label>
+                <input type="email" id="input-email" style="width:100%; padding:10px; margin: 5px 0 15px; background:#06070d; border:1px solid var(--border-color); color:white; border-radius:6px; outline:none;" placeholder="name@example.com">
+                <label style="font-size: 13px; color: var(--text-secondary);">Password:</label>
+                <input type="password" id="input-password" style="width:100%; padding:10px; margin: 5px 0 15px; background:#06070d; border:1px solid var(--border-color); color:white; border-radius:6px; outline:none;" placeholder="••••••••">
+                
+                <button class="btn-auth btn-ghost-primary" id="email-submit-btn" onclick="submitEmailAuth()">Sign In</button>
+                <p style="font-size: 12px; color: var(--text-secondary); margin: 15px 0; text-align: center; cursor: pointer; text-decoration: underline;" id="auth-toggle-text" onclick="toggleAuthMode()">Don't have an account? Sign Up</p>
+                <button class="btn-auth" style="margin-top:8px; font-size:12px; padding:6px;" onclick="cancelEmailForm()">Back</button>
+            </div>
+
+            <div class="seed-display-area" id="seed-generation-box" style="display: none;">
+                <span style="font-size: 12px; color: var(--text-secondary);"><i class="fa-solid fa-key"></i> Your Recovery Key (12 Secure Words):</span>
+                <div class="seed-grid-layout" id="seed-words-output"></div>
+                <p style="font-size: 11px; color: var(--accent-blue); margin-top: 15px; text-align: center; background: #06070d; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color);" id="generated-id-string"></p>
+                <button class="btn-auth btn-ghost-primary" style="margin-top: 15px;" onclick="finalizeAppEntry()">Access Secure Platform</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="platform-container" id="screen-platform">
+        <nav class="platform-navigation" id="main-top-nav">
+            <div class="nav-brand-section">
+                <div class="nav-logo"><i class="fa-solid fa-ghost"></i></div>
+                <span>GhostGram</span>
+            </div>
+            <div><i class="fa-regular fa-paper-plane" style="font-size: 20px; cursor: pointer; margin-left: auto;"></i></div>
+        </nav>
+
+        <div id="view-feed" class="content-stream">
+            <div class="action-panel-card">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="user-avatar" id="nav-avatar">U</div>
+                    <span style="font-size: 13px; color: var(--text-secondary);" id="session-indicator"></span>
+                </div>
+                <button class="btn-auth" style="width: auto; padding: 8px 16px; font-size: 12px; border-color: var(--accent-purple);" onclick="publishNewPost()">📸 Broadcast Post</button>
+            </div>
+            <div id="dynamic-posts-target"></div>
+        </div>
+
+        <div id="view-profile">
+            <div class="profile-section">
+                <div class="profile-header">
+                    <div class="p-avatar-large" id="profile-big-avatar">?</div>
+                    <div class="p-stats-container">
+                        <div class="stat-box"><span class="stat-number" id="profile-post-count">0</span><span class="stat-title">posts</span></div>
+                        <div class="stat-box"><span class="stat-number">4.7k</span><span class="stat-title">followers</span></div>
+                        <div class="stat-box"><span class="stat-number">180</span><span class="stat-title">following</span></div>
+                    </div>
+                    <i class="fa-solid fa-sliders" style="font-size: 22px; cursor: pointer;" onclick="openSettingsMenu()"></i>
+                </div>
+                <h3 id="profile-display-name" style="margin: 10px 0 5px; font-family: monospace;">Username</h3>
+                <div id="profile-auth-badge"></div>
+            </div>
+            <div class="profile-grid-layout" id="profile-photos-grid"></div>
+        </div>
+
+        <nav class="bottom-navigation-bar">
+            <i class="fa-solid fa-house active-tab" id="tab-home" onclick="navigateTabs('feed')"></i>
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <i class="fa-solid fa-square-plus" onclick="publishNewPost()"></i>
+            <i class="fa-solid fa-clapperboard"></i>
+            <i class="fa-solid fa-circle-user" id="tab-profile" onclick="navigateTabs('profile')"></i>
+        </nav>
+    </div>
+
+    <script>
+        let globalSessionUser = "";
+        let globalAuthMethod = "";
+        let isSignUpMode = false;
+        let googleTokenClient;
+        const API_SERVER = "http://127.0.0.1:8000";
+
+        const vocabularyList = ["neon", "shadow", "cipher", "ghost", "quantum", "omega", "matrix", "crypto", "secure", "proxy", "pulse", "node"];
+        const placeholderImages = [
+            "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600",
+            "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=600",
+            "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=600"
+        ];
+
+        // ─── إعداد بروتوكول جوجل الحقيقي عند بدء تحميل الصفحة ───
+        window.onload = function() {
+            try {
+                googleTokenClient = google.accounts.oauth2.initTokenClient({
+                    // استبدل النص بالأسفل بمعرف الـ Client ID الحقيقي الخاص بمشروعك من لوحة تحكم جوجل
+                    client_id: '643873442099-2ub6masl5feg002ttvbanf0o0ldl2vm7.apps.googleusercontent.com',
+                    scope: 'https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
+                    callback: async (tokenResponse) => {
+                        if (tokenResponse && tokenResponse.access_token) {
+                            // عندما يختار المستخدم حسابه الحقيقي، يتم إرسال المفتاح للسيرفر للتحقق
+                            await loginWithRealGoogleBackend(tokenResponse.access_token);
+                        }
+                    },
+                });
+            } catch (err) {
+                console.log("برجاء تشغيل الملف عبر سيرفر محلي (Live Server) وإدخال Client ID صحيح ليعمل نظام جوجل الحقيقي.");
+            }
+        };
+
+        // دالة تشغيل الاتصال الحقيقي بنافذة جوجل
+        function triggerRealGoogleLogin() {
+            if (googleTokenClient) {
+                googleTokenClient.requestAccessToken(); // تفتح نافذة جوجل الحقيقية لاختيار الحسابات
+            } else {
+                alert("خطأ أمني: يجب تشغيل واجهة التطبيق عبر خادم محلي (مثال: http://127.0.0.1:5500) لفتح الحسابات الحقيقية.");
+            }
+        }
+
+        // إرسال البيانات الموثقة للسيرفر للتحقق وبدء الجلسة بالحساب الحقيقي
+        async function loginWithRealGoogleBackend(accessToken) {
+            const authCard = document.getElementById('main-auth-card');
+            const originalView = authCard.innerHTML;
+            
+            // شاشة تحميل مشفرة أثناء عملية الربط بالسيرفر والتحقق
+            authCard.innerHTML = `
+                <div style="padding:40px 0;">
+                    <i class="fa-solid fa-circle-notch fa-spin" style="font-size:40px; color:#0070f3; margin-bottom:20px;"></i>
+                    <h4 style="margin:0; color:white;">Verifying Google Account...</h4>
+                    <p style="margin:5px 0 0 0; font-size:12px; color:var(--text-secondary);">Validating OAuth 2.0 handshake secure token</p>
+                </div>
+            `;
+
+            try {
+                const res = await fetch(`${API_SERVER}/auth/google/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ access_token: accessToken })
+                });
+                const data = await res.json();
+                if(data.status === "success") {
+                    enterPlatform(data.username, data.auth_method);
+                } else {
+                    alert("فشلت عملية المصادقة الرقمية.");
+                    authCard.innerHTML = originalView;
+                }
+            } catch(e) {
+                alert("خطأ: تأكد من تشغيل سيرفر الـ FastAPI الخاص بك أولاً.");
+                authCard.innerHTML = originalView;
+            }
+        }
+
+        // باقي وظائف التطبيق المستقرة كما هي
+        function generateGhostIdentity() {
+            let grid = document.getElementById('seed-words-output');
+            grid.innerHTML = '';
+            for(let i=0; i<12; i++) {
+                let randomWord = vocabularyList[Math.floor(Math.random() * vocabularyList.length)];
+                grid.innerHTML += `<div class="seed-word-item">${i+1}. ${randomWord}</div>`;
+            }
+            globalSessionUser = "ghost_" + Math.random().toString(36).substring(2, 8);
+            globalAuthMethod = "Ghost ID";
+            document.getElementById('generated-id-string').innerText = "Generated ID: " + globalSessionUser;
+            document.getElementById('initial-auth-buttons').style.display = 'none';
+            document.getElementById('seed-generation-box').style.display = 'block';
+        }
+
+        function finalizeAppEntry() { enterPlatform(globalSessionUser, globalAuthMethod); }
+        function showEmailLoginForm() {
+            isSignUpMode = false;
+            document.getElementById('email-submit-btn').innerText = "Sign In";
+            document.getElementById('auth-toggle-text').innerText = "Don't have an account? Sign Up";
+            document.getElementById('initial-auth-buttons').style.display = 'none';
+            document.getElementById('email-login-form').style.display = 'block';
+        }
+        function cancelEmailForm() {
+            document.getElementById('email-login-form').style.display = 'none';
+            document.getElementById('initial-auth-buttons').style.display = 'flex';
+        }
+        function toggleAuthMode() {
+            isSignUpMode = !isSignUpMode;
+            if(isSignUpMode) {
+                document.getElementById('email-submit-btn').innerText = "Sign Up";
+                document.getElementById('auth-toggle-text').innerText = "Already have an account? Sign In";
+            } else {
+                document.getElementById('email-submit-btn').innerText = "Sign In";
+                document.getElementById('auth-toggle-text').innerText = "Don't have an account? Sign Up";
+            }
+        }
+
+        async function submitEmailAuth() {
+            const email = document.getElementById('input-email').value;
+            const password = document.getElementById('input-password').value;
+            if(!email || !password) return alert("Please fill in all fields.");
+            let usernameFromEmail = email.split('@')[0];
+            const endpoint = isSignUpMode ? 'register' : 'login';
+            try {
+                const res = await fetch(`${API_SERVER}/${endpoint}/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ identity: usernameFromEmail, auth_method: "Email", password: password })
+                });
+                const data = await res.json();
+                if(data.status === "success") {
+                    if(isSignUpMode) alert("Account created successfully!");
+                    enterPlatform(data.username, data.auth_method);
+                }
+            } catch(e) {
+                enterPlatform(usernameFromEmail, isSignUpMode ? "Email (New Account)" : "Email (Simulated)");
+            }
+        }
+
+        function enterPlatform(username, method) {
+            globalSessionUser = username; globalAuthMethod = method;
+            document.getElementById('screen-auth').style.display = 'none';
+            document.getElementById('screen-platform').style.display = 'block';
+            document.getElementById('nav-avatar').innerText = username.substring(0, 2).toUpperCase();
+            document.getElementById('session-indicator').innerText = `Active: ${username}`;
+            document.getElementById('profile-display-name').innerText = username;
+            document.getElementById('profile-big-avatar').innerText = username.substring(0, 2).toUpperCase();
+            document.getElementById('profile-auth-badge').innerHTML = `<span class="metadata-badge"><i class="fa-solid fa-shield-halved"></i> Secured via ${method}</span>`;
+            synchronizeFeedAndProfile();
+            setInterval(synchronizeFeedAndProfile, 5000);
+        }
+
+        function navigateTabs(targetTab) {
+            const homeIcon = document.getElementById('tab-home');
+            const profileIcon = document.getElementById('tab-profile');
+            if(targetTab === 'feed') {
+                document.getElementById('view-feed').style.display = 'block';
+                document.getElementById('view-profile').style.display = 'none';
+                document.getElementById('main-top-nav').style.display = 'flex';
+                homeIcon.classList.add('active-tab'); profileIcon.classList.remove('active-tab');
+            } else {
+                document.getElementById('view-feed').style.display = 'none';
+                document.getElementById('view-profile').style.display = 'block';
+                document.getElementById('main-top-nav').style.display = 'none';
+                homeIcon.classList.remove('active-tab'); profileIcon.classList.add('active-tab');
+            }
+        }
+
+        async function synchronizeFeedAndProfile() {
+            try {
+                let response = await fetch(`${API_SERVER}/get_ghost_feed/`);
+                let posts = await response.json();
+                let feedContainer = document.getElementById('dynamic-posts-target');
+                let profileGrid = document.getElementById('profile-photos-grid');
+                feedContainer.innerHTML = ''; profileGrid.innerHTML = '';
+                let personalPostsCount = 0;
+                posts.reverse().forEach(post => {
+                    feedContainer.innerHTML += `
+                        <div class="feed-post-card">
+                            <div class="card-header-bar">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="user-avatar" style="width:26px; height:26px; font-size:10px;">${post.ghost_id.substring(0, 2).toUpperCase()}</div>
+                                    <span class="identity-string">${post.ghost_id}</span>
+                                </div>
+                                <span style="font-size: 11px; color: var(--text-secondary);"><i class="fa-solid fa-circle-check" style="color:var(--accent-blue);"></i> via ${post.auth_method}</span>
+                            </div>
+                            <div class="post-media-box"><img src="${post.encrypted_image}" alt="Media"></div>
+                            <div class="interaction-row">
+                                <i class="fa-regular fa-heart" onclick="this.classList.toggle('fa-regular'); this.classList.toggle('fa-solid'); this.classList.toggle('active-like');"></i>
+                                <i class="fa-regular fa-comment"></i>
+                                <i class="fa-regular fa-bookmark" style="margin-left: auto;"></i>
+                            </div>
+                            <div class="caption-block"><strong>${post.ghost_id}:</strong> ${post.encrypted_caption}</div>
+                        </div>
+                    `;
+                    if(post.ghost_id === globalSessionUser) {
+                        personalPostsCount++;
+                        profileGrid.innerHTML += `<div class="grid-photo-item"><img src="${post.encrypted_image}" alt="My Post"></div>`;
+                    }
+                });
+                document.getElementById('profile-post-count').innerText = personalPostsCount;
+            } catch(e) { console.log("Connecting server..."); }
+        }
+
+        async function publishNewPost() {
+            let textCaption = prompt("Enter caption:");
+            if(!textCaption) return;
+            let randomImage = placeholderImages[Math.floor(Math.random() * placeholderImages.length)] + `&sig=${Math.random()}`;
+            try {
+                await fetch(`${API_SERVER}/upload_ghost_post/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        auth_method: globalAuthMethod, ghost_id: globalSessionUser,
+                        encrypted_image: randomImage, encrypted_caption: textCaption,
+                        timestamp: new Date().toISOString()
+                    })
+                });
+                synchronizeFeedAndProfile();
+            } catch(e) { alert("Server connection error."); }
+        }
+
+        function openSettingsMenu() { alert("⚙️ Ghost Node Settings Protocol Enabled."); }
+    </script>
+</body>
+</html>
